@@ -1,195 +1,185 @@
-# Pinterest Flutter 📌
+# 📌 Pinterest Flutter
 
-A native, high-performance, responsive cross-platform Pinterest application built with Flutter & Dart. Features the signature Pinterest masonry waterfall feed, live discovery & search, boards collection management with 3-image collage previews, photo upload studio, interactive comments, and seamless light/dark mode theming.
-
----
-
-## 🌟 Key Features
-
-### 1. 🖼️ Home Waterfall Feed
-* **Masonry Grid**: Fluid waterfall layout powered by `flutter_staggered_grid_view` with zero Cumulative Layout Shift (CLS) through aspect-ratio reservation and dominant-color skeleton placeholders.
-* **Category Pill Bar**: Horizontal capsule filter bar (Architecture, Interior, Tech, Coffee, Photography, Travel, Art) with instant reactive filtering.
-* **Optimistic Interactions**: Instant quick-save pill and heart animations with persistent local storage.
-* **Pull-to-Refresh**: Refresh feed state and sync cached pins on demand.
-
-### 2. 🔍 Visual Discovery & Live Search
-* **Dual Pipeline Search**:
-  1. Instant client-side filtering matching keywords and tags across local pins.
-  2. Live external image search via the Openverse API with Wikipedia API fallback for instant exploration.
-* **Search History**: Persistent chip-based recent search history with one-tap removal.
-* **"Ideas for You"**: Pinterest-style visual category discovery cards.
-
-### 3. 📌 Pin Details & Social Engagement
-* **Hero Transitions**: Smooth image morphing from feed card to full-screen view.
-* **Pinch-to-Zoom**: Fluid zoom and pan with bounds checking using `InteractiveViewer`.
-* **Save to Board Sheet**: Modal bottom-sheet to save pins into any existing board or create a new board inline with privacy controls.
-* **Interactive Comments**: Real-time comment submission and display with local persistence.
-* **"More Like This"**: Contextual recommendations based on matching category and tags.
-
-### 4. 🗂️ Boards & Collections Management
-* **3-Image Collage Previews**: Signature Pinterest board cards with a 2/3 main cover image and 1/3 dual stacked thumbnails.
-* **Board Details View**: Filtered masonry grid displaying all pins assigned to the board.
-* **Secret Boards**: Support for private boards with lock icons and privacy flags.
-* **Board Management**: Modal editing dialog to change name, description, privacy, or delete boards with cascading pin reassignment.
-
-### 5. ➕ Create Pin Studio
-* **Media Input**:
-  - Device Photo Library via `image_picker`
-  - Device Camera capture
-  - Direct Image URL input
-  - Curated aesthetic sample photos
-* **Aspect Ratio Detection**: Automatically decodes image dimensions to calculate aspect ratios and prevent layout shift.
-* **Form & Metadata**: Title, description, destination link, board selection, category dropdown, and comma-separated tags.
-* **AppImage Component**: Universal image renderer automatically handling both remote HTTP/HTTPS network URLs and local device files.
-
-### 6. 👤 Profile Hub
-* **User Overview**: Avatar, handle, follower/following statistics, and profile management.
-* **Segmented Tabs**:
-  - **Created**: Pins authored by the user with quick-start zero-state triggers.
-  - **Saved**: Pins saved to user collections.
-  - **Boards**: Embedded board collection grid with "+ Create Board" modal action.
+A native, responsive cross-platform Pinterest rebuild built with Flutter, featuring a masonry waterfall feed, live image discovery, board collections, and local persistence.
 
 ---
 
-## 🏗️ Architecture & Project Structure
+## 📌 Overview
 
-The project follows a modular, feature-first clean architecture (matching the reference project structure):
+- **What is this project?**  
+  `pinterest_flutter` is a native, cross-platform Flutter rebuild of Pinterest's core mobile and web experience.
+- **How was it reverse-engineered?**  
+  The core product behavior, masonry layout mechanics, and UI flows were analyzed using **[REA (Reverse Engineer Anything)](https://github.com/morluto/rea)** (`morluto/rea`) to first reconstruct a working web prototype (`pinterest-app`), which was then translated into a modular, feature-first Flutter architecture.
+- **What problem does it solve?**  
+  It demonstrates how to build a layout-shift-free masonry media feed, optimistic UI interactions (likes, saves, comments), and dual local + live web image discovery in a single cross-platform codebase.
+- **Why did you build it?**  
+  Built as a reverse-engineering and hands-on learning project to explore Flutter's `StatefulShellRoute` navigation, Riverpod state management, aspect-ratio-reserved image grids, and adaptive light/dark theming.
 
-```
-lib/
-├── app.dart                             # MaterialApp.router with light & dark themes
-├── main.dart                            # App initialization and Riverpod ProviderScope
-├── core/
-│   └── services/
-│       ├── api_service.dart             # Openverse & Wikipedia image search APIs
-│       └── storage_service.dart         # SharedPreferences local persistence
-├── data/
-│   ├── board_repository.dart           # Board data caching & persistence
-│   ├── pin_repository.dart             # Pin data caching & persistence
-│   └── seed_data.dart                  # Initial seed pins, boards, and categories
-├── model/
-│   ├── author_model.dart               # Author/creator data model
-│   ├── board_model.dart                # Board collection model
-│   ├── comment_model.dart              # User comment model
-│   └── pin_model.dart                  # Core Pin model with JSON serialization
-├── ui/
-│   ├── tokens/
-│   │   ├── colors.dart                 # Pinterest #E60023, light & dark palette
-│   │   ├── spacing.dart                # Spacing scales, radii (pill, md, lg)
-│   │   └── typography.dart             # Headings, body, button, caption text styles
-│   ├── widgets/
-│   │   └── app_image.dart              # Universal network & local file image widget
-│   └── ui.dart                         # Light & Dark ThemeData definitions
-├── view_model/
-│   ├── boards_view_model.dart          # Board collections StateNotifier
-│   ├── feed_view_model.dart            # Feed, category filter, likes/saves StateNotifier
-│   └── search_view_model.dart          # Search queries, history & live streaming
-└── views/
-    ├── boards/
-    │   ├── board_detail_view.dart      # Single board view with masonry grid
-    │   ├── boards_view.dart            # All boards overview
+---
+
+## ✨ Features
+
+- **Masonry Waterfall Feed (`HomeView`)**: Responsive multi-column grid (`MasonryGridView.count`) with aspect-ratio reservation, dominant-color placeholders, category pill filtering, pull-to-refresh, and optimistic like/save actions.
+- **Visual Discovery & Live Search (`SearchView`)**: Dual search pipeline combining instant local pin matching with live external image search, persistent search history chips, and an "Ideas for you" category grid.
+- **Pin Details & Engagement (`PinDetailView`)**: Hero image transitions, pinch-to-zoom (`InteractiveViewer`), creator follow toggle, live comments section, "More like this" recommendations, and a modal **Save to Board** sheet.
+- **Boards & Collections (`BoardsView` / `BoardDetailView`)**: Signature 3-image collage board cards, secret board privacy toggle, and full edit/delete management.
+- **Create Pin Studio (`CreatePinView`)**: Media selection from photo library, camera (`image_picker`), image URL, or curated samples, with automatic aspect-ratio calculation and local publishing.
+- **Profile Hub (`ProfileView`)**: User header with stats and a pinned segmented `TabBar` for **Created**, **Saved**, and **Boards**.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Language:** Dart (`^3.13.4`)
+- **Framework:** Flutter (`stable` channel via FVM, built on Flutter 3.47.5)
+- **Local Persistence:** `shared_preferences` (`^2.2.3`)
+- **Reverse-Engineering Tooling:** [REA (`morluto/rea`)](https://github.com/morluto/rea)
+- **Tools & Libraries:**
+  - `flutter_riverpod` (`^2.5.1`) — State management
+  - `go_router` (`^14.2.0`) — Declarative & shell navigation
+  - `flutter_staggered_grid_view` (`^0.7.0`) — Masonry waterfall grid
+  - `cached_network_image` (`^3.3.1`) — Network image caching
+  - `image_picker` (`^1.1.2`) — Gallery & camera media selection
+  - `http` (`^1.2.1`) — External API requests
+  - `uuid` (`^4.4.0`) — Unique ID generation for new pins and comments
+  - `flutter_lints` (`^6.0.0`) — Static lint rules
+
+---
+
+## 🏗️ Project Structure
+
+```text
+pinterest_flutter/
+├── .fvmrc
+├── pubspec.yaml
+├── README.md
+└── lib/
+    ├── app.dart                             # MaterialApp.router with light & dark themes
+    ├── main.dart                            # App entry point & Riverpod ProviderScope
+    ├── core/
+    │   └── services/
+    │       ├── api_service.dart             # Openverse & Wikipedia image search client
+    │       └── storage_service.dart         # SharedPreferences wrapper
+    ├── data/
+    │   ├── board_repository.dart            # Board loading & persistence
+    │   ├── pin_repository.dart              # Pin, likes & saves persistence
+    │   └── seed_data.dart                   # Initial seed pins, boards & categories
+    ├── model/
+    │   ├── author_model.dart
+    │   ├── board_model.dart
+    │   ├── comment_model.dart
+    │   └── pin_model.dart
+    ├── ui/
+    │   ├── ui.dart                          # AppTheme (light & dark) + exports
+    │   ├── tokens/
+    │   │   ├── colors.dart                  # Brand #E60023 & surface/text tokens
+    │   │   ├── spacing.dart                 # Spacing & border radius tokens
+    │   │   └── typography.dart              # TextStyle tokens
     │   └── widgets/
-    │       ├── board_card.dart         # 3-image collage card
-    │       └── edit_board_dialog.dart  # Board edit/delete modal
-    ├── create_pin/
-    │   └── create_pin_view.dart        # Pin publishing studio
-    ├── home/
-    │   ├── home_view.dart              # Main waterfall feed
-    │   └── widgets/
-    │       ├── category_bar.dart       # Horizontal capsule pill filter
-    │       └── pin_card.dart           # Masonry pin card with optimistic save/like
-    ├── navigation/
-    │   ├── app_router.dart             # GoRouter configuration & routes
-    │   └── scaffold_with_nav_bar.dart  # Persistent bottom navigation shell
-    ├── pin_detail/
-    │   ├── pin_detail_view.dart        # Full pin view with zoom & recommendations
-    │   └── widgets/
-    │       ├── comments_section.dart   # Interactive comments sheet
-    │       └── save_to_board_sheet.dart# Save to board modal sheet
-    ├── profile/
-    │   └── profile_view.dart           # User profile with Created/Saved/Boards tabs
-    └── search/
-        └── search_view.dart            # Dual search & visual discovery
+    │       └── app_image.dart               # Unified network & local file image widget
+    ├── view_model/
+    │   ├── boards_view_model.dart
+    │   ├── feed_view_model.dart
+    │   └── search_view_model.dart
+    └── views/
+        ├── boards/                          # BoardsView, BoardDetailView, BoardCard, EditBoardDialog
+        ├── create_pin/                      # CreatePinView
+        ├── home/                            # HomeView, CategoryBar, PinCard
+        ├── navigation/                      # app_router.dart, ScaffoldWithNavBar
+        ├── pin_detail/                      # PinDetailView, CommentsSection, SaveToBoardSheet
+        ├── profile/                         # ProfileView
+        └── search/                          # SearchView
 ```
 
 ---
 
-## 🎨 Design System
-
-| Element | Value | Description |
-| :--- | :--- | :--- |
-| **Primary Brand** | `#E60023` | Signature Pinterest red |
-| **Primary Hover** | `#AD081B` | Deep red for pressed/hover states |
-| **Light Background**| `#FFFFFF` | Clean white canvas |
-| **Dark Background** | `#111111` | OLED-friendly deep dark canvas |
-| **Light Surface** | `#F0F0F0` | Subtle pill and card backgrounds |
-| **Dark Surface** | `#222222` | Dark container and card backgrounds |
-| **Border Radii** | `8px`, `16px`, `24px`, `9999px` | Rounded corners and signature capsule pills |
-
----
-
-## 🚀 Getting Started
+## ⚙️ Installation & Setup
 
 ### Prerequisites
-* [Flutter SDK](https://flutter.dev/docs/get-started/install) (`>= 3.24.0` / stable)
-* [Dart SDK](https://dart.dev/) (`>= 3.5.0`)
-* FVM (optional, project configured with `.fvmrc`)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart `^3.13.4` / Flutter `stable`)
+- [FVM](https://fvm.app/) (optional; `.fvmrc` is pinned to `stable`)
+- Chrome, Xcode (macOS/iOS), or Android Studio (Android) depending on target platform
 
-### Installation
-
-1. **Clone or navigate to the project directory**:
-   ```bash
-   cd /Users/shamini/Projects/pinterest_flutter
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   flutter pub get
-   # Or using FVM:
-   fvm flutter pub get
-   ```
-
-3. **Verify code health**:
-   ```bash
-   flutter analyze lib/
-   ```
-
----
-
-## 📱 Running the Application
-
-### Chrome (Web)
+### Clone the Repository
 ```bash
+git clone https://github.com/shamininayagam/pinterest-rev.git
+cd pinterest_flutter
+```
+
+### Install Dependencies
+```bash
+flutter pub get
+# Or with FVM:
+fvm flutter pub get
+```
+
+### Run the Project
+```bash
+# Chrome (Web)
 flutter run -d chrome
-```
 
-### macOS Desktop
-```bash
+# macOS Desktop
 flutter run -d macos
-```
 
-### iOS Simulator
-```bash
-# Open iOS Simulator
-open -a Simulator
-flutter run -d ios
-```
+# iOS Simulator
+open -a Simulator && flutter run -d ios
 
-### Android Emulator / Device
-```bash
+# Android Emulator / Device
 flutter run -d android
 ```
 
 ---
 
-## 🧪 Testing & Validation
+## 💻 Usage
 
-Run the static analyzer across the codebase to ensure zero warnings:
-```bash
-flutter analyze lib/
-```
+1. **Browse & Filter:** Scroll the Home waterfall feed and tap category pills (`Architecture`, `Interior`, `Tech`, `Coffee`, etc.) to filter pins.
+2. **Save & Like:** Tap the **Save** pill or heart icon on any pin card; changes persist locally via `SharedPreferences`.
+3. **Inspect & Comment:** Tap any pin to open `PinDetailView`, pinch to zoom, post comments, or choose a board via **Save to Board**.
+4. **Search Live:** Open the **Search** tab to filter local pins and fetch live images from external APIs, or tap recent search chips.
+5. **Create Pins:** Use the **+** tab to pick an image from your gallery, camera, URL, or sample set, assign a board/category, and publish to the feed.
+6. **Manage Boards & Profile:** Open the **Profile** tab to switch between **Created**, **Saved**, and **Boards**, or tap a board to edit/delete it.
 
 ---
 
-## 📄 License
-This project is built for educational and portfolio demonstration purposes. All rights and trademarks for Pinterest belong to Pinterest, Inc.
+## 🔌 External APIs Consumed
+
+This is a client-side application (no custom backend server). Live image search in `lib/core/services/api_service.dart` queries:
+
+| Provider | Method | Endpoint | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Openverse** (Primary) | `GET` | `https://api.openverse.org/v1/images/?q=<query>&page_size=24` | Live Creative Commons image search |
+| **Wikipedia** (Fallback) | `GET` | `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=<query>...` | Fallback media search when Openverse fails or returns empty |
+
+---
+
+## 🧪 Testing & Verification
+
+Static analysis was run across `lib/` using Flutter's built-in analyzer (`flutter_lints`):
+
+```bash
+flutter analyze lib/
+# Output: No issues found!
+```
+
+> **Note:** Automated unit and widget tests have not been implemented yet. Once added under `test/`, they can be run with:
+> ```bash
+> flutter test
+> ```
+
+---
+
+## 📚 What I Learned
+
+- **Reverse-Engineering to Clean-Room Implementation:** Using [REA (`morluto/rea`)](https://github.com/morluto/rea) to analyze product behavior and translate a web prototype (`pinterest-app`) into an idiomatic Flutter app.
+- **Preventing Layout Shift in Masonry Grids:** Reserving exact aspect ratios (`height / width`) with dominant-color placeholders prevents cards from jumping while network images load.
+- **Unified Media Rendering (`AppImage`):** Created a single widget to seamlessly handle both remote URLs (`CachedNetworkImage`) and local device paths (`Image.file`) from `image_picker`.
+- **Resilient Live Search:** Implementing a primary API (Openverse) with an automatic fallback (Wikipedia) keeps search functional even when one upstream service fails or rate-limits.
+- **Nested Shell Navigation:** Using GoRouter's `StatefulShellRoute.indexedStack` preserves scroll and tab state across bottom navigation tabs while pushing `/pin/:id` and `/board/:id` full-screen over the root navigator.
+
+---
+
+## 🔮 Future Improvements
+
+- Add unit tests for `FeedNotifier`, `BoardsNotifier`, `SearchViewModel`, and widget tests for key screens.
+- Connect a real backend (e.g., Firebase or Supabase) for multi-device sync, user authentication, and shared boards.
+- Support drag-and-drop pin reordering within boards and deep-link sharing.
